@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MC Cloud Platform · Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Independent Cloud Platform</p>
+      <h1>MC Cloud Platform</h1>
+      <p class="sub">账号登录、组织权限、应用接入，以及容器 / 虚拟机 / 物理机资源批发与调度。</p>
+    </div>
+    <nav>
+      <a href="#identity">身份</a>
+      <a href="#resources">资源</a>
+      <a href="#apps">应用</a>
+      <a href="#flow">集成</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero grid">
+      <article class="card span2">
+        <h2>平台定位</h2>
+        <p>云平台不直接管理游戏进程。它负责租户身份、授权、应用注册、资源规格、容量调度、配额、网络入口和审计；游戏面板作为平台上的受管应用接入。</p>
+        <div class="chips">
+          <span>用户 / 组织 / 角色</span><span>Access & Refresh Token</span><span>API Key</span><span>容器 · VM · Bare Metal</span><span>Web Shell · NoVNC · SSH</span>
+        </div>
+      </article>
+      <article class="card">
+        <h3>当前 Demo 状态</h3>
+        <ul class="status-list">
+          <li><b>前端原型：</b>静态页面，无后端调用</li>
+          <li><b>数据：</b>示例展示数据，可替换为 API 返回</li>
+          <li><b>部署：</b>GitHub Pages 静态托管</li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="identity" class="card">
+      <h2>身份与权限</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>模型</th><th>职责</th><th>示例字段</th></tr></thead>
+          <tbody>
+            <tr><td>User</td><td>平台账号、状态、MFA 标记</td><td>user_id, email, status, mfa_enabled</td></tr>
+            <tr><td>Organization</td><td>租户边界，资源与账单归属</td><td>org_id, name, plan, quota</td></tr>
+            <tr><td>Membership</td><td>用户与组织关系及角色</td><td>role, scopes, joined_at</td></tr>
+            <tr><td>ApiKey</td><td>应用或服务调用凭证</td><td>key_hash, scopes, expires_at, last_used_at</td></tr>
+            <tr><td>Session</td><td>刷新会话与吊销状态</td><td>session_id, device, expires_at, revoked</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="resources" class="grid">
+      <article class="card">
+        <h2>资源类型</h2>
+        <div class="resource-list">
+          <div class="resource"><b>Container</b><span>namespace + cgroup，启动快，适合 MC 服务端与后端服务。</span></div>
+          <div class="resource"><b>Virtual Machine</b><span>独立客户机内核，适合 Windows、特殊驱动和较强隔离场景。</span></div>
+          <div class="resource"><b>Bare Metal</b><span>独占硬件，适合高主频游戏服、数据库和不接受虚拟化损耗的业务。</span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h2>调度检查项</h2>
+        <ul class="check-list">
+          <li>CPU 可分配份额与超分比例</li>
+          <li>内存预留缓冲，不超分物理内存</li>
+          <li>磁盘容量、IO 预留与卷空间</li>
+          <li>端口段、公网 IP、带宽配额</li>
+          <li>主机维护状态、故障域与亲和规则</li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="apps" class="card">
+      <h2>应用与服务分发</h2>
+      <div class="app-grid">
+        <div class="app"><b>Application</b><p>注册平台应用，例如游戏面板、语音服务、Web 后端或 Bot。</p></div>
+        <div class="app"><b>AppClient</b><p>OAuth / API 客户端、回调地址、授权范围和令牌吊销。</p></div>
+        <div class="app"><b>DeploymentTemplate</b><p>运行时、镜像、端口、环境变量、资源规格与启动命令。</p></div>
+        <div class="app"><b>ServiceBinding</b><p>连接资源实例、数据库、对象存储和外部 API。</p></div>
+      </div>
+    </section>
+
+    <section id="flow" class="card">
+      <h2>面板接入流程</h2>
+      <ol class="flow">
+        <li>管理员在平台注册游戏面板应用，获得客户端凭证。</li>
+        <li>面板后端使用服务令牌校验用户 Access Token，并读取组织授权。</li>
+        <li>平台分配资源池或节点主机，返回接入凭证、网络与配额。</li>
+        <li>面板保存节点映射，通过自己的守护进程管理游戏实例。</li>
+      </ol>
+      <pre class="terminal">Panel API ──(service token)──▶ Platform Resource API
+                                ├─ 校验组织配额与应用权限
+                                ├─ 选择资源池和主机
+                                ├─ 调用 Container / VM / Bare-metal Driver
+                                └─ 返回 host, agent_token, network, quota</pre>
+    </section>
+  </main>
+
+  <footer>
+    <span>Static Demo · 原型页面，不代表最终生产实现</span>
+    <a href="https://github.com/1234567461/mc-cloud-platform">GitHub Repository</a>
+  </footer>
+</body>
+</html>
